@@ -38,6 +38,25 @@ test('the Samsung page publishes its occasions with their names, ids unchanged',
   });
 });
 
+test('values keep the designer\'s order, so the first (the default) stays first, and an edited URL parameter is published as served', () => {
+  // As the public API serves it since 2026-12-14: values are URL parameters, `walmart` had its parameter changed to `wm`.
+  const retailers = {
+    dimensions: [{
+      id: 'retailer',
+      name: 'Retailer',
+      values: ['wm', 'target', 'kroger'],
+      valueNames: { wm: 'Walmart', target: 'Target', kroger: 'Kroger' }
+    }]
+  };
+  const file = gxVariantsFile(retailers);
+  assert.deepEqual(file.dimensions[0].values, [
+    { id: 'wm', name: 'Walmart' },
+    { id: 'target', name: 'Target' },
+    { id: 'kroger', name: 'Kroger' }
+  ]);
+  assert.doesNotMatch(JSON.stringify(file), /walmart|brief/);
+});
+
 test('a page with no variants publishes an empty list', () => {
   assert.deepEqual(gxVariantsFile(undefined).dimensions, []);
   assert.deepEqual(gxVariantsFile({ dimensions: [] }).dimensions, []);
